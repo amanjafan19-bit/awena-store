@@ -175,6 +175,9 @@
         <button type="button" id="modalFavBtn" onclick="toggleCurrentProductFavorite()" aria-label="دڵخواز" class="w-11 h-11 rounded-2xl bg-black border border-brand-border flex items-center justify-center shrink-0 active:scale-90 transition shadow"></button>
       </div>
       <div class="p-2.5 bg-black rounded-xl border border-brand-border space-y-1"><span class="text-brand-400 font-semibold block text-[11px]">ڕێنمایی و چۆنیەتی بەکارهێنان:</span><p class="text-slate-300 leading-relaxed text-[11px] whitespace-pre-line" id="modalProductDesc"></p></div>
+      <a id="modalVideoBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden w-full py-2.5 bg-gradient-to-r from-rose-600/20 to-amber-500/20 hover:from-rose-600/30 text-amber-300 border border-amber-500/40 font-bold rounded-xl flex items-center justify-center gap-2 transition">
+        <i data-lucide="play-circle" class="w-4 h-4 text-amber-400"></i><span>بینینی ڤیدیۆی کارکردنی</span>
+      </a>
       <button onclick="askAIAboutCurrentProduct()" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-sky-400 border border-sky-500/30 font-bold rounded-xl flex items-center justify-center gap-2"><i data-lucide="sparkles" class="w-4 h-4 text-sky-400"></i><span>پرسیار لە AI بکە دەربارەی ئەم بەرهەمە</span></button>
       <button onclick="addProductFromModalToCart()" class="w-full py-3 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-xl flex items-center justify-center gap-2"><i data-lucide="shopping-cart" class="w-4 h-4"></i><span>خستنە سەبەتەی کڕین</span></button>
     </div>
@@ -203,9 +206,25 @@
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlyeXN6ZnZkb2thcGxhd2VxYXRqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMyMDQ3NjgsImV4cCI6MjEwODc4MDc2OH0.aMJQI1EvLr1Yf6vEzj9rDEsGzLZByyzZQWbQrqSb3WQ';
     const WHATSAPP_PHONE = '9647709663858';
     const COMBO_CATEGORY_NAME = 'کۆمبۆ و پاکێجەکان';
+    const FREE_DELIVERY_KEY = '_free_delivery_min_';
 
     let dbClient = null;
     try { if (window.supabase) dbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch(e) {}
+
+    function isPageReload() {
+      try {
+        const navEntries = performance.getEntriesByType && performance.getEntriesByType('navigation');
+        if (navEntries && navEntries.length > 0) return navEntries[0].type === 'reload';
+        if (performance.navigation) return performance.navigation.type === 1;
+      } catch (e) {}
+      return false;
+    }
+
+    const wasReloaded = isPageReload();
+    let cart = wasReloaded ? [] : (JSON.parse(localStorage.getItem('awena_store_cart_cache')) || []);
+    if (wasReloaded) {
+      try { localStorage.setItem('awena_store_cart_cache', '[]'); } catch (e) {}
+    }
 
     let categories = JSON.parse(localStorage.getItem('awena_store_categories_cache')) || [
       { id: 'cat-1', name: 'پۆڵیش و نانۆ', subcategories: ['ZviZZer', 'Koch-Chemie', 'Menzerna', 'Sonax'] },
@@ -213,10 +232,9 @@
       { id: 'cat-3', name: 'خاولی و مایکرۆفایبەر', subcategories: ['خاولی وشککردنەوە', 'پەڕۆی پۆڵیش'] }
     ];
     let products = JSON.parse(localStorage.getItem('awena_store_products_cache')) || [];
-    let deliveryRates = JSON.parse(localStorage.getItem('awena_store_delivery_cache')) || [
+    let deliveryRates = (JSON.parse(localStorage.getItem('awena_store_delivery_cache')) || [
       { city: 'هەڵەبجە', rate: 2000 }, { city: 'سلێمانی', rate: 3000 }, { city: 'هەولێر', rate: 4000 }, { city: 'دهۆک و زاخۆ', rate: 5000 }, { city: 'کەرکووک', rate: 4000 }
-    ];
-    let cart = JSON.parse(localStorage.getItem('awena_store_cart_cache')) || [];
+    ]).filter(r => r.city !== FREE_DELIVERY_KEY);
     let favorites = JSON.parse(localStorage.getItem('awena_store_favorites')) || [];
 
     let activeCategory = 'all', activeSubcategory = 'all';
@@ -526,7 +544,7 @@
       try {
         const [catRes, prodRes, delRes] = await Promise.all([
           dbClient.from('store_categories').select('*'),
-          dbClient.from('store_products').select('id, name, category, subcategory, price_sale, price_old, stock, description, image_url, is_visible, created_at').order('created_at', { ascending: false }),
+          dbClient.from('store_products').select('id, name, category, subcategory, price_sale, price_old, stock, description, video_url, image_url, is_visible, created_at').order('created_at', { ascending: false }),
           dbClient.from('store_delivery_rates').select('*')
         ]);
         if (catRes.data) {
@@ -546,7 +564,10 @@
           localStorage.setItem('awena_store_products_cache', JSON.stringify(products));
           syncCartWithProducts();
         }
-        if (delRes.data) { deliveryRates = delRes.data; localStorage.setItem('awena_store_delivery_cache', JSON.stringify(deliveryRates)); }
+        if (delRes.data) {
+          deliveryRates = delRes.data.filter(r => r.city !== FREE_DELIVERY_KEY);
+          localStorage.setItem('awena_store_delivery_cache', JSON.stringify(deliveryRates));
+        }
         renderStorefront();
         checkSharedProductUrl();
       } catch (err) { console.error(err); }
@@ -688,6 +709,17 @@
         oldEl.classList.remove('hidden'); savEl.classList.remove('hidden');
       } else {
         oldEl.classList.add('hidden'); savEl.classList.add('hidden');
+      }
+
+      const vidBtn = document.getElementById('modalVideoBtn');
+      if (vidBtn) {
+        if (prod.video_url && /^https?:\/\//i.test(prod.video_url)) {
+          vidBtn.href = prod.video_url;
+          vidBtn.classList.remove('hidden');
+        } else {
+          vidBtn.href = '#';
+          vidBtn.classList.add('hidden');
+        }
       }
 
       document.getElementById('modalProductDesc').innerText = prod.description || 'مەوادی ئەسڵی و کوالێتی بەرز بۆ جوانکاری ئۆتۆمبێل.';
