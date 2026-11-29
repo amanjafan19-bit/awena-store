@@ -72,19 +72,18 @@
 
     <div class="space-y-1.5"><div id="mainCategoriesList" class="flex gap-1.5 overflow-x-auto pb-1 hide-scrollbar text-xs"></div></div>
     <div id="subcategoriesSection" class="hidden space-y-1"><div id="subcategoriesList" class="flex gap-1.5 overflow-x-auto pb-1 hide-scrollbar text-[11px]"></div></div>
-    <div class="flex items-center justify-between text-xs px-1 gap-2">
+    <div class="flex items-center justify-between text-xs px-1">
       <div class="flex items-center gap-1.5">
         <span class="text-slate-400">ڕیزبەندی:</span>
         <select id="sortSelector" onchange="handleSortChange(this.value)" class="bg-brand-card border border-brand-border text-white text-[11px] rounded-lg px-2 py-1 focus:outline-none">
-          <option value="newest">نوێترین</option><option value="oldest">کۆنترین</option><option value="price_low">کەمترین نرخ</option><option value="price_high">بەرزترین نرخ</option>
+          <option value="newest">نوێترین</option>
+          <option value="oldest">کۆنترین</option>
+          <option value="price_low">کەمترین نرخ</option>
+          <option value="price_high">بەرزترین نرخ</option>
+          <option value="favorites" id="sortFavoritesOpt">❤️ دڵخوازەکان (0)</option>
         </select>
       </div>
-      <div class="flex items-center gap-1.5">
-        <button type="button" id="favoritesFilterBtn" onclick="toggleFavoritesFilter()" class="text-[11px] font-bold bg-brand-card border border-brand-border text-slate-300 px-2 py-0.5 rounded-full flex items-center gap-1 active:scale-95 transition">
-          <span id="favoritesFilterIcon">🤍</span><span id="favoritesCountBadge">0</span>
-        </button>
-        <span class="text-[11px] text-brand-400 font-bold bg-brand-500/10 px-2 py-0.5 rounded-full border border-brand-border" id="productCountBadge">0 کاڵا</span>
-      </div>
+      <span class="text-[11px] text-brand-400 font-bold bg-brand-500/10 px-2 py-0.5 rounded-full border border-brand-border" id="productCountBadge">0 کاڵا</span>
     </div>
     <div id="productsGrid" class="grid grid-cols-2 gap-2.5"></div>
   </main>
@@ -155,21 +154,25 @@
       <div class="flex items-center justify-between border-b border-brand-border pb-1.5">
         <span class="text-[11px] text-brand-400 font-bold" id="modalProductBrand">براند</span>
         <div class="flex items-center gap-1.5">
-          <button type="button" id="modalFavBtn" onclick="toggleFavoriteFromModal()" class="p-1.5 rounded-lg bg-black border border-brand-border text-xs">🤍</button>
-          <button type="button" id="modalShareBtn" onclick="shareCurrentProduct()" class="px-2 py-1 rounded-lg bg-black border border-brand-border text-sky-400 flex items-center gap-1 text-[10px] font-bold"><i data-lucide="share-2" class="w-3.5 h-3.5"></i><span id="modalShareLabel">هاوبەشکردن</span></button>
+          <button type="button" onclick="shareCurrentProduct()" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-brand-border text-sky-300 text-[10px] font-bold flex items-center gap-1 active:scale-95 transition">
+            <i data-lucide="share-2" class="w-3.5 h-3.5"></i><span id="shareBtnLabel">هاوبەشکردن</span>
+          </button>
           <button onclick="closeProductDetailModal()" class="text-slate-400 hover:text-white p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
         </div>
       </div>
       <div id="modalImageContainer" class="h-64 sm:h-72 bg-black rounded-xl overflow-hidden border border-brand-border flex items-center justify-center relative cursor-grab">
         <img id="modalProductImg" src="" class="w-full h-full object-contain pointer-events-none origin-center transition-transform duration-75">
       </div>
-      <div class="pt-0.5">
-        <h3 class="font-extrabold text-base text-white leading-tight" id="modalProductTitle"></h3>
-        <div class="flex items-center flex-wrap gap-2 mt-1">
-          <span class="text-emerald-400 font-black text-sm" id="modalProductPrice"></span>
-          <span class="text-slate-500 line-through text-xs hidden" id="modalProductOldPrice"></span>
-          <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full text-[10px] font-bold hidden" id="modalProductSavingsBadge"></span>
+      <div class="flex items-center justify-between gap-3 pt-0.5">
+        <div class="min-w-0 flex-1">
+          <h3 class="font-extrabold text-base text-white leading-tight" id="modalProductTitle"></h3>
+          <div class="flex items-center flex-wrap gap-2 mt-1">
+            <span class="text-emerald-400 font-black text-sm" id="modalProductPrice"></span>
+            <span class="text-slate-500 line-through text-xs hidden" id="modalProductOldPrice"></span>
+            <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full text-[10px] font-bold hidden" id="modalProductSavingsBadge"></span>
+          </div>
         </div>
+        <button type="button" id="modalFavBtn" onclick="toggleCurrentProductFavorite()" aria-label="دڵخواز" class="w-11 h-11 rounded-2xl bg-black border border-brand-border flex items-center justify-center shrink-0 active:scale-90 transition shadow"></button>
       </div>
       <div class="p-2.5 bg-black rounded-xl border border-brand-border space-y-1"><span class="text-brand-400 font-semibold block text-[11px]">ڕێنمایی و چۆنیەتی بەکارهێنان:</span><p class="text-slate-300 leading-relaxed text-[11px] whitespace-pre-line" id="modalProductDesc"></p></div>
       <button onclick="askAIAboutCurrentProduct()" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-sky-400 border border-sky-500/30 font-bold rounded-xl flex items-center justify-center gap-2"><i data-lucide="sparkles" class="w-4 h-4 text-sky-400"></i><span>پرسیار لە AI بکە دەربارەی ئەم بەرهەمە</span></button>
@@ -200,7 +203,6 @@
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlyeXN6ZnZkb2thcGxhd2VxYXRqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMyMDQ3NjgsImV4cCI6MjEwODc4MDc2OH0.aMJQI1EvLr1Yf6vEzj9rDEsGzLZByyzZQWbQrqSb3WQ';
     const WHATSAPP_PHONE = '9647709663858';
     const COMBO_CATEGORY_NAME = 'کۆمبۆ و پاکێجەکان';
-    const FALLBACK_LOGO = 'https://yryszfvdokaplaweqatj.supabase.co/storage/v1/object/public/assets/logo.png';
 
     let dbClient = null;
     try { if (window.supabase) dbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch(e) {}
@@ -214,11 +216,11 @@
     let deliveryRates = JSON.parse(localStorage.getItem('awena_store_delivery_cache')) || [
       { city: 'هەڵەبجە', rate: 2000 }, { city: 'سلێمانی', rate: 3000 }, { city: 'هەولێر', rate: 4000 }, { city: 'دهۆک و زاخۆ', rate: 5000 }, { city: 'کەرکووک', rate: 4000 }
     ];
-    let cart = JSON.parse(localStorage.getItem('awena_store_cart_cache') || '[]');
-    let favorites = new Set(JSON.parse(localStorage.getItem('awena_store_favorites_cache') || '[]'));
+    let cart = JSON.parse(localStorage.getItem('awena_store_cart_cache')) || [];
+    let favorites = JSON.parse(localStorage.getItem('awena_store_favorites')) || [];
 
-    let activeCategory = 'all', activeSubcategory = 'all', showFavoritesOnly = false;
-    let currentSort = 'newest', searchQuery = '', selectedModalProduct = null, hasHandledDeepLink = false;
+    let activeCategory = 'all', activeSubcategory = 'all';
+    let currentSort = 'newest', searchQuery = '', selectedModalProduct = null, hasOpenedSharedProduct = false;
     let aiChatContextProduct = null, aiChatHistory = [], isAILoading = false;
     let deferredPrompt = null;
     let modalZoomScale = 1, modalPanX = 0, modalPanY = 0, initialPinchDist = 0, initialScale = 1;
@@ -243,102 +245,73 @@
       return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    function saveCart() {
-      localStorage.setItem('awena_store_cart_cache', JSON.stringify(cart));
+    function saveCartToStorage() {
+      try { localStorage.setItem('awena_store_cart_cache', JSON.stringify(cart)); } catch (e) {}
     }
 
     function syncCartWithProducts() {
-      if (!Array.isArray(products) || products.length === 0) return;
-      const updated = [];
-      let changed = false;
-      for (const item of cart) {
-        const p = products.find(pr => pr.id === item.id && pr.is_visible !== false);
-        if (!p || Number(p.stock) <= 0) { changed = true; continue; }
-        const clampedQty = Math.min(Number(item.qty) || 1, Number(p.stock));
-        const newPrice = Number(p.price_sale);
-        if (clampedQty !== item.qty || newPrice !== item.price || p.name !== item.name) changed = true;
-        updated.push({ id: p.id, name: p.name, price: newPrice, qty: clampedQty });
-      }
-      cart = updated;
-      if (changed) saveCart();
+      if (!Array.isArray(cart) || products.length === 0) return;
+      cart = cart.filter(item => {
+        const prod = products.find(p => p.id === item.id && p.is_visible !== false && p.stock > 0);
+        if (!prod) return false;
+        item.name = prod.name;
+        item.price = Number(prod.price_sale);
+        if (item.qty > prod.stock) item.qty = prod.stock;
+        return item.qty > 0;
+      });
+      saveCartToStorage();
     }
 
-    function saveFavorites() {
-      localStorage.setItem('awena_store_favorites_cache', JSON.stringify(Array.from(favorites)));
+    function updateFavoritesSortOption() {
+      const opt = document.getElementById('sortFavoritesOpt');
+      if (opt) opt.innerText = '❤️ دڵخوازەکان (' + favorites.length + ')';
     }
 
-    function toggleFavorite(encId) {
-      const id = decodeURIComponent(encId);
-      if (favorites.has(id)) favorites.delete(id);
-      else favorites.add(id);
-      saveFavorites();
-      renderFavoritesFilterBtn();
-      renderProductsGrid();
-      updateModalFavBtn();
-    }
-
-    function toggleFavoriteFromModal() {
-      if (selectedModalProduct) toggleFavorite(encodeURIComponent(selectedModalProduct.id));
-    }
-
-    function updateModalFavBtn() {
+    function renderModalFavoriteBtn() {
       const btn = document.getElementById('modalFavBtn');
       if (!btn || !selectedModalProduct) return;
-      btn.innerText = favorites.has(selectedModalProduct.id) ? '❤️' : '🤍';
+      const isFav = favorites.includes(selectedModalProduct.id);
+      if (isFav) {
+        btn.className = 'w-11 h-11 rounded-2xl bg-rose-500/15 border border-rose-500/50 text-rose-500 flex items-center justify-center shrink-0 active:scale-90 transition shadow';
+        btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
+      } else {
+        btn.className = 'w-11 h-11 rounded-2xl bg-black border border-brand-border text-slate-400 hover:text-rose-400 flex items-center justify-center shrink-0 active:scale-90 transition shadow';
+        btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
+      }
     }
 
-    function toggleFavoritesFilter() {
-      showFavoritesOnly = !showFavoritesOnly;
-      renderFavoritesFilterBtn();
-      renderCombosSpotlight();
-      renderProductsGrid();
-    }
-
-    function renderFavoritesFilterBtn() {
-      const btn = document.getElementById('favoritesFilterBtn'), icon = document.getElementById('favoritesFilterIcon'), cnt = document.getElementById('favoritesCountBadge');
-      if (!btn || !icon || !cnt) return;
-      const validFavCount = products.length > 0
-        ? products.filter(p => p.is_visible !== false && favorites.has(p.id)).length
-        : favorites.size;
-      cnt.innerText = validFavCount;
-      icon.innerText = showFavoritesOnly ? '❤️' : (validFavCount > 0 ? '❤️' : '🤍');
-      btn.className = showFavoritesOnly
-        ? 'text-[11px] font-bold bg-rose-500/20 border border-rose-500/40 text-rose-300 px-2 py-0.5 rounded-full flex items-center gap-1 active:scale-95 transition'
-        : 'text-[11px] font-bold bg-brand-card border border-brand-border text-slate-300 px-2 py-0.5 rounded-full flex items-center gap-1 active:scale-95 transition';
+    function toggleCurrentProductFavorite() {
+      if (!selectedModalProduct) return;
+      const id = selectedModalProduct.id;
+      if (favorites.includes(id)) favorites = favorites.filter(f => f !== id);
+      else favorites.push(id);
+      try { localStorage.setItem('awena_store_favorites', JSON.stringify(favorites)); } catch (e) {}
+      renderModalFavoriteBtn();
+      updateFavoritesSortOption();
+      if (currentSort === 'favorites') renderProductsGrid();
     }
 
     async function shareCurrentProduct() {
       if (!selectedModalProduct) return;
-      const shareUrl = window.location.origin + window.location.pathname + '?p=' + encodeURIComponent(selectedModalProduct.id);
-      const lbl = document.getElementById('modalShareLabel');
+      const baseUrl = window.location.origin + window.location.pathname;
+      const shareUrl = baseUrl + '?p=' + encodeURIComponent(selectedModalProduct.id);
+      const shareTitle = selectedModalProduct.name + ' — ئاوێنە ستۆر';
       if (navigator.share) {
         try {
-          await navigator.share({
-            title: selectedModalProduct.name + ' — ئاوێنە ستۆر',
-            text: selectedModalProduct.name + ' (' + Number(selectedModalProduct.price_sale).toLocaleString() + ' د.ع)',
-            url: shareUrl
-          });
+          await navigator.share({ title: shareTitle, text: shareTitle, url: shareUrl });
           return;
-        } catch (err) {
-          if (err && err.name === 'AbortError') return;
-        }
+        } catch (e) {}
       }
       try {
         await navigator.clipboard.writeText(shareUrl);
-        if (lbl) { lbl.innerText = 'کۆپی کرا ✓'; setTimeout(() => { lbl.innerText = 'هاوبەشکردن'; }, 2000); }
+        const lbl = document.getElementById('shareBtnLabel');
+        if (lbl) {
+          const old = lbl.innerText;
+          lbl.innerText = 'کۆپی کرا ✓';
+          setTimeout(() => { lbl.innerText = old; }, 1800);
+        }
       } catch (e) {
         prompt('ئەم لینکە کۆپی بکە:', shareUrl);
-      }
-    }
-
-    function tryOpenDeepLinkProduct() {
-      if (hasHandledDeepLink || !products || products.length === 0) return;
-      const pId = new URLSearchParams(window.location.search).get('p');
-      if (!pId) { hasHandledDeepLink = true; return; }
-      const found = products.find(p => p.id === pId && p.is_visible !== false);
-      if (found) {
-        hasHandledDeepLink = true;
-        openProductDetailModal(encodeURIComponent(found.id));
       }
     }
 
@@ -536,10 +509,19 @@
       if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt.userChoice.then(() => { deferredPrompt = null; document.getElementById('pwaInstallBtn').classList.add('hidden'); }); }
     }
 
+    function checkSharedProductUrl() {
+      if (hasOpenedSharedProduct || products.length === 0) return;
+      const pId = new URLSearchParams(window.location.search).get('p');
+      if (!pId) return;
+      const found = products.find(p => p.id === pId && p.is_visible !== false);
+      if (found) {
+        hasOpenedSharedProduct = true;
+        openProductDetailModal(encodeURIComponent(found.id));
+      }
+    }
+
     async function loadAllData() {
-      syncCartWithProducts();
       renderStorefront();
-      tryOpenDeepLinkProduct();
       if (!dbClient) return;
       try {
         const [catRes, prodRes, delRes] = await Promise.all([
@@ -559,25 +541,36 @@
           }
           categories = rawCats; localStorage.setItem('awena_store_categories_cache', JSON.stringify(categories));
         }
-        if (prodRes.data) { products = prodRes.data; localStorage.setItem('awena_store_products_cache', JSON.stringify(products)); }
+        if (prodRes.data) {
+          products = prodRes.data;
+          localStorage.setItem('awena_store_products_cache', JSON.stringify(products));
+          syncCartWithProducts();
+        }
         if (delRes.data) { deliveryRates = delRes.data; localStorage.setItem('awena_store_delivery_cache', JSON.stringify(deliveryRates)); }
-        syncCartWithProducts();
         renderStorefront();
-        tryOpenDeepLinkProduct();
+        checkSharedProductUrl();
       } catch (err) { console.error(err); }
     }
 
-    function renderStorefront() { renderFavoritesFilterBtn(); renderCombosSpotlight(); renderCategoriesBar(); renderSubcategoriesBar(); renderProductsGrid(); updateCartUI(); safeCreateIcons(); }
+    function renderStorefront() {
+      updateFavoritesSortOption();
+      renderCombosSpotlight();
+      renderCategoriesBar();
+      renderSubcategoriesBar();
+      renderProductsGrid();
+      updateCartUI();
+      safeCreateIcons();
+    }
 
     function renderCombosSpotlight() {
       const sec = document.getElementById('combosSection'), listEl = document.getElementById('combosScrollList');
       if (!sec || !listEl) return;
       const combos = products.filter(p => p.is_visible !== false && (p.category === COMBO_CATEGORY_NAME || (p.price_old && Number(p.price_old) > Number(p.price_sale))));
-      if (combos.length === 0 || searchQuery || activeCategory !== 'all' || showFavoritesOnly) { sec.classList.add('hidden'); return; }
+      if (combos.length === 0 || searchQuery || activeCategory !== 'all' || currentSort === 'favorites') { sec.classList.add('hidden'); return; }
       sec.classList.remove('hidden');
       listEl.innerHTML = combos.map(prod => {
         const encId = encodeURIComponent(prod.id);
-        const imgUrl = prod.image_url || FALLBACK_LOGO;
+        const imgUrl = prod.image_url || 'https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=400&q=80';
         const savings = (prod.price_old && Number(prod.price_old) > Number(prod.price_sale)) ? (Number(prod.price_old) - Number(prod.price_sale)) : 0;
         const savBadge = savings > 0 ? '<span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-1.5 py-0.5 rounded-md text-[9px] font-bold">🎉 ' + savings.toLocaleString() + ' د.ع بۆت دەگەڕێتەوە</span>' : '<span class="bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded-md text-[9px] font-bold">🔥 پاکێجی تایبەت</span>';
         const oldHtml = savings > 0 ? '<span class="text-[10px] text-slate-500 line-through">' + Number(prod.price_old).toLocaleString() + '</span>' : '';
@@ -624,15 +617,15 @@
 
     function selectSubcategory(encSub) { activeSubcategory = encSub === 'all' ? 'all' : decodeURIComponent(encSub); renderSubcategoriesBar(); renderProductsGrid(); safeCreateIcons(); }
     function handleSearch(q) { searchQuery = q.toLowerCase().trim(); renderCombosSpotlight(); renderProductsGrid(); }
-    function handleSortChange(sortVal) { currentSort = sortVal; renderProductsGrid(); }
+    function handleSortChange(sortVal) { currentSort = sortVal; renderCombosSpotlight(); renderProductsGrid(); }
 
     function getFilteredProducts() {
       let list = products.filter(p => p.is_visible !== false);
-      if (showFavoritesOnly) list = list.filter(p => favorites.has(p.id));
+      if (currentSort === 'favorites') list = list.filter(p => favorites.includes(p.id));
       if (activeCategory !== 'all') list = list.filter(p => p.category === activeCategory);
       if (activeSubcategory !== 'all') list = list.filter(p => p.subcategory === activeSubcategory);
       if (searchQuery) list = list.filter(p => p.name.toLowerCase().includes(searchQuery) || (p.subcategory && p.subcategory.toLowerCase().includes(searchQuery)));
-      if (currentSort === 'newest') list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      if (currentSort === 'newest' || currentSort === 'favorites') list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
       else if (currentSort === 'oldest') list.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
       else if (currentSort === 'price_low') list.sort((a, b) => a.price_sale - b.price_sale);
       else if (currentSort === 'price_high') list.sort((a, b) => b.price_sale - a.price_sale);
@@ -644,8 +637,10 @@
       const list = getFilteredProducts();
       const badge = document.getElementById('productCountBadge'); if (badge) badge.innerText = list.length + ' کاڵا';
       if (list.length === 0) {
-        const emptyMsg = showFavoritesOnly ? 'هیچ کاڵایەک لە دڵخوازەکاندا نییە (دڵ لەسەر کاڵاکان دابگرە ❤️)' : 'هیچ کاڵایەک نەدۆزرایەوە';
-        container.innerHTML = '<p class="col-span-2 text-center text-xs text-slate-500 py-10">' + emptyMsg + '</p>';
+        const emptyMsg = currentSort === 'favorites'
+          ? 'هیچ کاڵایەکت نەخستووەتە لیستی دڵخوازەکان ❤️<br><span class="text-[10px] text-slate-600">لەناو هەر کاڵایەک دەتوانیت پەنجە بە دڵەکەدا بنێیت</span>'
+          : 'هیچ کاڵایەک نەدۆزرایەوە';
+        container.innerHTML = '<p class="col-span-2 text-center text-xs text-slate-500 py-10 leading-relaxed">' + emptyMsg + '</p>';
         return;
       }
 
@@ -653,13 +648,11 @@
         const encId = encodeURIComponent(prod.id);
         const cItem = cart.find(c => c.id === prod.id);
         const qty = cItem ? cItem.qty : 0;
-        const isFav = favorites.has(prod.id);
-        const imgUrl = prod.image_url || FALLBACK_LOGO;
+        const imgUrl = prod.image_url || 'https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=400&q=80';
         const savings = (prod.price_old && Number(prod.price_old) > Number(prod.price_sale)) ? (Number(prod.price_old) - Number(prod.price_sale)) : 0;
         const subBadge = savings > 0
           ? '<span class="absolute top-1.5 start-1.5 text-[9px] bg-emerald-600/95 text-white font-bold px-1.5 py-0.5 rounded shadow">-' + savings.toLocaleString() + ' د.ع</span>'
           : (prod.subcategory ? '<span class="absolute top-1.5 start-1.5 text-[9px] bg-black/90 text-brand-400 font-bold px-1.5 py-0.5 rounded border border-brand-border">' + escHtml(prod.subcategory) + '</span>' : '');
-        const favBtn = '<button type="button" onclick="event.stopPropagation(); toggleFavorite(\'' + encId + '\')" class="absolute top-1.5 end-1.5 z-10 w-6 h-6 rounded-full bg-black/75 border border-brand-border/70 flex items-center justify-center text-[11px] active:scale-90 transition">' + (isFav ? '❤️' : '🤍') + '</button>';
         const outBadge = prod.stock <= 0 ? '<span class="absolute inset-0 bg-black/85 flex items-center justify-center text-rose-400 font-bold text-[11px]">لە مەخزەن نەماوە</span>' : '';
         const stockText = prod.stock > 0 ? (prod.stock <= 3 ? '<span class="text-amber-400">تەنها ' + prod.stock + ' دانە ماوە</span>' : '🟢 بەردەستە') : '❌ تەواو بووە';
         const oldPriceHtml = savings > 0 ? '<span class="text-[9px] text-slate-500 line-through block leading-none">' + Number(prod.price_old).toLocaleString() + ' د.ع</span>' : '';
@@ -670,7 +663,7 @@
 
         return '<div class="bg-brand-card rounded-2xl border ' + (savings > 0 ? 'border-amber-500/35' : 'border-brand-border') + ' overflow-hidden p-2.5 flex flex-col justify-between space-y-2">' +
           '<div onclick="openProductDetailModal(\'' + encId + '\')" class="cursor-pointer space-y-1.5">' +
-            '<div class="h-36 bg-black rounded-xl overflow-hidden border border-brand-border/80 flex items-center justify-center relative"><img src="' + escHtml(imgUrl) + '" class="w-full h-full object-contain">' + subBadge + favBtn + outBadge + '</div>' +
+            '<div class="h-36 bg-black rounded-xl overflow-hidden border border-brand-border/80 flex items-center justify-center relative"><img src="' + escHtml(imgUrl) + '" class="w-full h-full object-contain">' + subBadge + outBadge + '</div>' +
             '<div><h3 class="font-bold text-xs text-white line-clamp-2 leading-snug">' + escHtml(prod.name) + '</h3><span class="text-[10px] text-slate-400 mt-0.5 block">' + stockText + '</span></div>' +
           '</div>' +
           '<div class="flex items-center justify-between pt-1 border-t border-brand-border/60"><div>' + oldPriceHtml + '<span class="font-black text-xs text-emerald-400">' + Number(prod.price_sale).toLocaleString() + ' <span class="text-[9px]">د.ع</span></span></div>' + btnHtml + '</div>' +
@@ -686,8 +679,6 @@
       document.getElementById('modalProductTitle').innerText = prod.name;
       document.getElementById('modalProductBrand').innerText = prod.subcategory || prod.category;
       document.getElementById('modalProductPrice').innerText = Number(prod.price_sale).toLocaleString() + ' دینار';
-      const lbl = document.getElementById('modalShareLabel'); if (lbl) lbl.innerText = 'هاوبەشکردن';
-      updateModalFavBtn();
 
       const oldEl = document.getElementById('modalProductOldPrice'), savEl = document.getElementById('modalProductSavingsBadge');
       if (prod.price_old && Number(prod.price_old) > Number(prod.price_sale)) {
@@ -700,7 +691,8 @@
       }
 
       document.getElementById('modalProductDesc').innerText = prod.description || 'مەوادی ئەسڵی و کوالێتی بەرز بۆ جوانکاری ئۆتۆمبێل.';
-      document.getElementById('modalProductImg').src = prod.image_url || FALLBACK_LOGO;
+      document.getElementById('modalProductImg').src = prod.image_url || 'https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=400&q=80';
+      renderModalFavoriteBtn();
       resetModalZoom();
       document.getElementById('productDetailModal').classList.remove('hidden');
       pushModalHistory('productDetailModal'); safeCreateIcons();
@@ -745,7 +737,7 @@
       const item = cart.find(c => c.id === prodId);
       if (item) { if (item.qty < prod.stock) item.qty++; else alert('ئەمە کۆتا ژمارەیە لە مەخزەن!'); }
       else { cart.push({ id: prod.id, name: prod.name, price: Number(prod.price_sale), qty: 1 }); }
-      saveCart(); updateCartUI(); renderProductsGrid();
+      saveCartToStorage(); updateCartUI(); renderProductsGrid();
     }
 
     function updateCartUI() {
@@ -762,12 +754,12 @@
       const sel = document.getElementById('order_city');
       sel.innerHTML = '<option value="" data-rate="0" disabled selected>-- شارەکەت هەڵبژێرە --</option>' + deliveryRates.map(r => '<option value="' + escHtml(r.city) + '" data-rate="' + r.rate + '">' + escHtml(r.city) + '</option>').join('');
       try {
-        const savedProfile = JSON.parse(localStorage.getItem('awena_customer_profile') || 'null');
-        if (savedProfile) {
-          if (savedProfile.name && !document.getElementById('order_name').value) document.getElementById('order_name').value = savedProfile.name;
-          if (savedProfile.phone && !document.getElementById('order_phone').value) document.getElementById('order_phone').value = savedProfile.phone;
-          if (savedProfile.city && deliveryRates.some(r => r.city === savedProfile.city)) sel.value = savedProfile.city;
-          if (savedProfile.address && !document.getElementById('order_address').value) document.getElementById('order_address').value = savedProfile.address;
+        const savedProf = JSON.parse(localStorage.getItem('awena_customer_profile'));
+        if (savedProf) {
+          if (savedProf.name) document.getElementById('order_name').value = savedProf.name;
+          if (savedProf.phone) document.getElementById('order_phone').value = savedProf.phone;
+          if (savedProf.address) document.getElementById('order_address').value = savedProf.address;
+          if (savedProf.city && deliveryRates.some(r => r.city === savedProf.city)) sel.value = savedProf.city;
         }
       } catch (e) {}
       renderCartItemsInModal(); calculateOrderDelivery();
@@ -786,7 +778,7 @@
       const id = decodeURIComponent(encId);
       const item = cart.find(c => c.id === id), prod = products.find(p => p.id === id);
       if (item) { item.qty += delta; if (prod && item.qty > prod.stock) { item.qty = prod.stock; alert('مەخزەن بەشی ناکات!'); } if (item.qty <= 0) cart = cart.filter(c => c.id !== id); }
-      saveCart(); renderCartItemsInModal(); calculateOrderDelivery(); updateCartUI(); renderProductsGrid();
+      saveCartToStorage(); renderCartItemsInModal(); calculateOrderDelivery(); updateCartUI(); renderProductsGrid();
       if (cart.length === 0) closeCheckoutModal();
     }
 
@@ -807,12 +799,14 @@
       e.preventDefault();
       const city = document.getElementById('order_city').value;
       if (!city) { alert('تکایە سەرەتا شارەکەت هەڵبژێرە!'); return; }
-      const name = document.getElementById('order_name').value, phone = document.getElementById('order_phone').value, addrInput = document.getElementById('order_address').value.trim();
+      const name = document.getElementById('order_name').value.trim(), phone = document.getElementById('order_phone').value.trim(), addrInput = document.getElementById('order_address').value.trim();
       if (!addrInput && !selectedOrderLocation) {
         alert('تکایە ناونیشانی تەواو بنووسە یان لۆکەیشنەکەت لەسەر نەخشە دیاری بکە!');
         return;
       }
-      localStorage.setItem('awena_customer_profile', JSON.stringify({ name: name, phone: phone, city: city, address: addrInput }));
+      try {
+        localStorage.setItem('awena_customer_profile', JSON.stringify({ name, phone, city, address: addrInput }));
+      } catch (err) {}
 
       const savedAddress = selectedOrderLocation
         ? (addrInput ? (addrInput + '\n📍 نەخشە: ' + selectedOrderLocation.url) : ('📍 نەخشە: ' + selectedOrderLocation.url))
@@ -827,7 +821,7 @@
       const locLine = selectedOrderLocation ? ('\nلۆکەیشن (نەخشە): ' + selectedOrderLocation.url) : '';
       const msg = '*داواکاری نوێ لە فرۆشگای ئاوێنە ستۆر* 🛒\n----------------------------------\nکڕیار: ' + name + '\nمۆبایل: ' + phone + '\nشار و ناونیشان: ' + addrLine + locLine + '\n----------------------------------\nکاڵاکان:\n' + itemsText + '\n----------------------------------\nکۆی کاڵاکان: ' + sub.toLocaleString() + ' د.ع\nکرێی گەیاندن (' + city + '): ' + fee.toLocaleString() + ' د.ع\n*کۆی گشتی: ' + grand.toLocaleString() + ' د.ع*';
       window.open('https://api.whatsapp.com/send?phone=' + WHATSAPP_PHONE + '&text=' + encodeURIComponent(msg), '_blank');
-      cart = []; saveCart(); clearOrderLocation(); updateCartUI(); renderProductsGrid(); closeCheckoutModal(); alert('داواکارییەکەت نێردرا!'); loadAllData();
+      cart = []; saveCartToStorage(); clearOrderLocation(); updateCartUI(); renderProductsGrid(); closeCheckoutModal(); alert('داواکارییەکەت نێردرا!'); loadAllData();
     }
 
     function startApp() {
