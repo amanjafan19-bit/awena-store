@@ -120,6 +120,11 @@
       <section id="adminTabDelivery" class="space-y-3 hidden">
         <div class="bg-brand-card p-3.5 rounded-2xl border border-brand-border space-y-3">
           <div class="flex items-center justify-between border-b border-brand-border pb-2"><div><h3 class="text-xs font-bold text-white">کرێی گەیاندنی شارەکان</h3><span class="text-[10px] text-slate-400">شیاوی دەستکاری و گۆڕینە</span></div><button onclick="saveDeliveryRates()" class="py-1.5 px-3 bg-brand-600 text-white font-bold text-xs rounded-xl">پاشەکەوتکردن</button></div>
+          <div class="bg-black p-3 rounded-xl border border-emerald-500/30 space-y-1.5">
+            <label class="text-emerald-400 font-bold block text-xs">🚚 گەیاندنی خۆڕایی بۆ کڕینی سەروو (دینار):</label>
+            <input type="number" id="free_delivery_min_input" placeholder="نموونە: 100000 (یان 0 بۆ داخستن)" class="w-full bg-slate-900 border border-brand-border rounded-xl p-2.5 text-emerald-400 font-black text-xs">
+            <span class="text-[10px] text-slate-400 block">گەر 0 بنووسیت، گەیاندنی خۆڕایی ناچالاک دەبێت.</span>
+          </div>
           <div id="adminDeliveryRatesList" class="grid grid-cols-2 gap-2 text-xs"></div>
         </div>
       </section>
@@ -166,6 +171,7 @@
         </div>
         <div><label class="text-slate-300 block mb-1">ژمارەی بەردەست لە مەخزەن *</label><input type="number" id="prod_stock" required value="10" class="w-full bg-black border border-brand-border rounded-xl p-2.5 text-white"></div>
         <div><label class="text-slate-300 block mb-1">ڕێنمایی و چۆنیەتی بەکارهێنان بە کوردی</label><textarea id="prod_desc" rows="2" placeholder="بۆ لابردنی شوخت و گێژاو..." class="w-full bg-black border border-brand-border rounded-xl p-2 text-white"></textarea></div>
+        <div><label class="text-slate-300 block mb-1">🎥 لینکی ڤیدیۆی کارکردن (تیکتۆک / ئینستا — ئارەزوومەندانە)</label><input type="url" id="prod_video_url" placeholder="https://www.tiktok.com/..." class="w-full bg-black border border-brand-border rounded-xl p-2.5 text-sky-300 dir-ltr text-right"></div>
         <div class="space-y-1.5">
           <label class="text-slate-300 block">وێنەی کاڵا (لە گەلەری یان کامێرا — خەزن دەبێت لە Storage)</label><input type="file" id="prod_image_input" accept="image/*" class="w-full bg-black border border-brand-border rounded-xl p-2 text-slate-400 text-xs">
           <div id="imagePreviewContainer" class="hidden p-2.5 bg-black rounded-xl border border-brand-border flex items-center gap-3">
@@ -204,6 +210,7 @@
           </div>
         </div>
         <div><label class="text-slate-300 block mb-1">پێکهاتە و ڕوونکردنەوە</label><textarea id="combo_desc" rows="3" class="w-full bg-black border border-brand-border rounded-xl p-2 text-white"></textarea></div>
+        <div><label class="text-slate-300 block mb-1">🎥 لینکی ڤیدیۆی کۆمبۆ (ئارەزوومەندانە)</label><input type="url" id="combo_video_url" placeholder="https://www.tiktok.com/..." class="w-full bg-black border border-brand-border rounded-xl p-2.5 text-sky-300 dir-ltr text-right"></div>
         <div class="space-y-1.5">
           <label class="text-slate-300 block">وێنەی کۆمبۆکە (ئارەزوومەندانە)</label>
           <input type="file" id="combo_image_input" accept="image/*" class="w-full bg-black border border-brand-border rounded-xl p-2 text-slate-400 text-xs">
@@ -231,11 +238,12 @@
     const SUPABASE_URL = 'https://yryszfvdokaplaweqatj.supabase.co';
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlyeXN6ZnZkb2thcGxhd2VxYXRqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMyMDQ3NjgsImV4cCI6MjEwODc4MDc2OH0.aMJQI1EvLr1Yf6vEzj9rDEsGzLZByyzZQWbQrqSb3WQ';
     const COMBO_CATEGORY_NAME = 'کۆمبۆ و پاکێجەکان';
+    const FREE_DELIVERY_KEY = '_free_delivery_min_';
     const FALLBACK_LOGO = 'https://yryszfvdokaplaweqatj.supabase.co/storage/v1/object/public/assets/logo.png';
 
     const dbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    let categories = [], products = [], deliveryRates = [], orders = [];
+    let categories = [], products = [], deliveryRates = [], orders = [], freeDeliveryMin = 0;
     let activeAdminCategory = 'all', adminSearchQuery = '', currentAdminTab = 'products';
     let expandedCustomerPhone = null, editingProductId = null, financePeriod = 'all', isApprovedListOpen = false;
     let selectedComboIds = new Set(), comboOldTotal = 0, comboCostTotal = 0;
@@ -359,7 +367,11 @@
           categories = rawCats;
         }
         if (prodRes.data) products = prodRes.data;
-        if (delRes.data) deliveryRates = delRes.data;
+        if (delRes.data) {
+          const freeRow = delRes.data.find(r => r.city === FREE_DELIVERY_KEY);
+          freeDeliveryMin = freeRow ? (Number(freeRow.rate) || 0) : 0;
+          deliveryRates = delRes.data.filter(r => r.city !== FREE_DELIVERY_KEY);
+        }
         if (ordRes.data) orders = ordRes.data;
         renderAdminDashboard();
       } catch (err) { console.error(err); }
@@ -455,7 +467,8 @@
         const cleanAddr = stripMapUrl(o.address);
         const addrHtml = cleanAddr ? '<span class="text-[10px] text-slate-400 block">' + escHtml(cleanAddr) + '</span>' : '';
         const mapBtn = mapUrl ? '<a href="' + escHtml(mapUrl) + '" target="_blank" class="inline-flex items-center gap-1 px-2 py-1 bg-sky-600/20 text-sky-400 border border-sky-500/30 rounded-lg text-[10px] font-bold">📍 نەخشە</a>' : '';
-        return '<div class="bg-black p-2.5 rounded-xl border border-brand-border space-y-1.5 text-xs"><div class="flex justify-between"><div><span class="font-extrabold text-white block">' + escHtml(o.customer_name) + ' (' + escHtml(o.city) + ')</span><span class="text-slate-400 font-mono text-[11px] dir-ltr block">' + escHtml(o.customer_phone) + '</span>' + addrHtml + '</div><div class="text-end space-y-1"><span class="font-black text-emerald-400 block">' + Number(o.total).toLocaleString() + ' د.ع</span>' + mapBtn + '</div></div><div class="text-[10px] text-slate-300">' + (o.items || []).map(i => i.qty + '× ' + escHtml(i.name)).join(' ، ') + '</div><div class="flex gap-2 pt-1"><button onclick="approveOrder(\'' + encodeURIComponent(o.id) + '\')" class="flex-1 py-1.5 bg-emerald-600 text-white font-bold rounded-lg text-[11px]">پەسەندکردن (+قازانج)</button><button onclick="cancelOrder(\'' + encodeURIComponent(o.id) + '\')" class="p-1.5 bg-rose-500/10 text-rose-400 rounded-lg text-[11px]">×</button></div></div>';
+        const freeBadge = Number(o.delivery_fee) === 0 ? '<span class="text-[9px] text-emerald-400 block">🚚 گەیاندنی خۆڕایی</span>' : '';
+        return '<div class="bg-black p-2.5 rounded-xl border border-brand-border space-y-1.5 text-xs"><div class="flex justify-between"><div><span class="font-extrabold text-white block">' + escHtml(o.customer_name) + ' (' + escHtml(o.city) + ')</span><span class="text-slate-400 font-mono text-[11px] dir-ltr block">' + escHtml(o.customer_phone) + '</span>' + addrHtml + '</div><div class="text-end space-y-1"><span class="font-black text-emerald-400 block">' + Number(o.total).toLocaleString() + ' د.ع</span>' + freeBadge + mapBtn + '</div></div><div class="text-[10px] text-slate-300">' + (o.items || []).map(i => i.qty + '× ' + escHtml(i.name)).join(' ، ') + '</div><div class="flex gap-2 pt-1"><button onclick="approveOrder(\'' + encodeURIComponent(o.id) + '\')" class="flex-1 py-1.5 bg-emerald-600 text-white font-bold rounded-lg text-[11px]">پەسەندکردن (+قازانج)</button><button onclick="cancelOrder(\'' + encodeURIComponent(o.id) + '\')" class="p-1.5 bg-rose-500/10 text-rose-400 rounded-lg text-[11px]">×</button></div></div>';
       }).join('');
     }
 
@@ -552,9 +565,13 @@
     }
 
     function renderAdminDeliveryRates() {
+      const freeInp = document.getElementById('free_delivery_min_input');
+      if (freeInp) freeInp.value = freeDeliveryMin || 0;
       document.getElementById('adminDeliveryRatesList').innerHTML = deliveryRates.map((r, idx) => '<div class="flex justify-between bg-black p-1.5 rounded-lg border border-brand-border"><span class="text-slate-300">' + escHtml(r.city) + '</span><input type="number" id="del_rate_idx_' + idx + '" value="' + r.rate + '" class="w-20 bg-slate-900 text-brand-400 text-center p-1 rounded"></div>').join('');
     }
     async function saveDeliveryRates() {
+      const freeVal = Math.max(0, Number(document.getElementById('free_delivery_min_input').value) || 0);
+      await dbClient.from('store_delivery_rates').upsert({ city: FREE_DELIVERY_KEY, rate: freeVal });
       for (let i = 0; i < deliveryRates.length; i++) {
         const inp = document.getElementById('del_rate_idx_' + i);
         if (inp) await dbClient.from('store_delivery_rates').update({ rate: Number(inp.value) || 0 }).eq('city', deliveryRates[i].city);
@@ -611,7 +628,7 @@
 
     function openNewProductModal() {
       editingProductId = null; document.getElementById('productModalTitle').innerText = 'زیادکردنی کاڵای نوێ';
-      document.getElementById('prod_name').value = ''; document.getElementById('prod_price_sale').value = ''; document.getElementById('prod_price_cost').value = ''; document.getElementById('prod_price_old').value = ''; document.getElementById('prod_stock').value = '10'; document.getElementById('prod_desc').value = ''; document.getElementById('prod_image_input').value = '';
+      document.getElementById('prod_name').value = ''; document.getElementById('prod_price_sale').value = ''; document.getElementById('prod_price_cost').value = ''; document.getElementById('prod_price_old').value = ''; document.getElementById('prod_stock').value = '10'; document.getElementById('prod_desc').value = ''; document.getElementById('prod_video_url').value = ''; document.getElementById('prod_image_input').value = '';
       document.getElementById('imagePreviewContainer').classList.add('hidden');
       populateCategoryDropdownForForm(); document.getElementById('productFormModal').classList.remove('hidden'); safeCreateIcons();
     }
@@ -632,6 +649,7 @@
         const fi = document.getElementById('prod_image_input'); let imgUrl = null;
         if (fi.files && fi.files[0]) imgUrl = await uploadProductImageToStorage(fi.files[0], prodId);
         const oldVal = Number(document.getElementById('prod_price_old').value);
+        const videoVal = document.getElementById('prod_video_url').value.trim();
         const data = {
           id: prodId,
           name: document.getElementById('prod_name').value,
@@ -641,7 +659,8 @@
           price_cost: Number(document.getElementById('prod_price_cost').value),
           price_old: oldVal > 0 ? oldVal : null,
           stock: Number(document.getElementById('prod_stock').value),
-          description: document.getElementById('prod_desc').value
+          description: document.getElementById('prod_desc').value,
+          video_url: videoVal || null
         };
         if (imgUrl) data.image_url = imgUrl;
         const { error } = await dbClient.from('store_products').upsert(data);
@@ -660,6 +679,7 @@
       document.getElementById('combo_price_sale').value = '';
       document.getElementById('combo_stock').value = '10';
       document.getElementById('combo_desc').value = '';
+      document.getElementById('combo_video_url').value = '';
       document.getElementById('combo_image_input').value = '';
       renderComboChecklist();
       updateComboCalculations();
@@ -726,6 +746,7 @@
           if (firstWithImg) imgUrl = firstWithImg.image_url;
         }
         const sale = Number(document.getElementById('combo_price_sale').value);
+        const videoVal = document.getElementById('combo_video_url').value.trim();
         const data = {
           id: prodId,
           name: document.getElementById('combo_name').value,
@@ -736,6 +757,7 @@
           price_cost: comboCostTotal,
           stock: Number(document.getElementById('combo_stock').value) || 10,
           description: document.getElementById('combo_desc').value,
+          video_url: videoVal || null,
           image_url: imgUrl
         };
         const { error } = await dbClient.from('store_products').insert(data);
@@ -758,7 +780,8 @@
       con.innerHTML = list.map(p => {
         const encId = encodeURIComponent(p.id);
         const oldBadge = (p.price_old && Number(p.price_old) > Number(p.price_sale)) ? ' <span class="text-slate-500 line-through">' + Number(p.price_old).toLocaleString() + '</span>' : '';
-        return '<div class="bg-brand-card p-3 rounded-2xl border border-brand-border space-y-2 text-xs"><div class="flex justify-between"><div class="flex items-center gap-2.5"><img src="' + escHtml(p.image_url || FALLBACK_LOGO) + '" class="w-12 h-12 rounded-xl object-contain bg-black border border-brand-border"><div><h4 class="font-extrabold text-white">' + escHtml(p.name) + '</h4><span class="text-[10px] text-slate-400">' + escHtml(p.category) + (p.subcategory ? ' • ' + escHtml(p.subcategory) : '') + '</span></div></div><button onclick="toggleProductVisibility(\'' + encId + '\', ' + (!p.is_visible) + ')" class="p-1 text-emerald-400">' + (p.is_visible !== false ? '👁️' : '🙈') + '</button></div><div class="flex justify-between bg-black p-2 rounded-xl text-[11px]"><span>فرۆش: ' + Number(p.price_sale).toLocaleString() + oldBadge + ' | کڕین: ' + Number(p.price_cost).toLocaleString() + '</span><span class="text-emerald-400 font-bold">+' + (p.price_sale - p.price_cost).toLocaleString() + '</span></div><div class="flex justify-between pt-1"><div class="flex items-center gap-1.5"><span>مەخزەن:</span><button onclick="quickUpdateStock(\'' + encId + '\', -1)" class="w-6 h-6 bg-slate-900 rounded">-</button><span class="font-mono font-bold">' + p.stock + '</span><button onclick="quickUpdateStock(\'' + encId + '\', 1)" class="w-6 h-6 bg-slate-900 rounded">+</button></div><div class="flex gap-1"><button onclick="openEditProductModal(\'' + encId + '\')" class="p-1.5 bg-slate-900 text-amber-400 rounded-lg">✏️</button><button onclick="deleteProduct(\'' + encId + '\')" class="p-1.5 bg-rose-500/10 text-rose-400 rounded-lg">🗑️</button></div></div></div>';
+        const vidBadge = p.video_url ? ' 🎥' : '';
+        return '<div class="bg-brand-card p-3 rounded-2xl border border-brand-border space-y-2 text-xs"><div class="flex justify-between"><div class="flex items-center gap-2.5"><img src="' + escHtml(p.image_url || FALLBACK_LOGO) + '" class="w-12 h-12 rounded-xl object-contain bg-black border border-brand-border"><div><h4 class="font-extrabold text-white">' + escHtml(p.name) + vidBadge + '</h4><span class="text-[10px] text-slate-400">' + escHtml(p.category) + (p.subcategory ? ' • ' + escHtml(p.subcategory) : '') + '</span></div></div><button onclick="toggleProductVisibility(\'' + encId + '\', ' + (!p.is_visible) + ')" class="p-1 text-emerald-400">' + (p.is_visible !== false ? '👁️' : '🙈') + '</button></div><div class="flex justify-between bg-black p-2 rounded-xl text-[11px]"><span>فرۆش: ' + Number(p.price_sale).toLocaleString() + oldBadge + ' | کڕین: ' + Number(p.price_cost).toLocaleString() + '</span><span class="text-emerald-400 font-bold">+' + (p.price_sale - p.price_cost).toLocaleString() + '</span></div><div class="flex justify-between pt-1"><div class="flex items-center gap-1.5"><span>مەخزەن:</span><button onclick="quickUpdateStock(\'' + encId + '\', -1)" class="w-6 h-6 bg-slate-900 rounded">-</button><span class="font-mono font-bold">' + p.stock + '</span><button onclick="quickUpdateStock(\'' + encId + '\', 1)" class="w-6 h-6 bg-slate-900 rounded">+</button></div><div class="flex gap-1"><button onclick="openEditProductModal(\'' + encId + '\')" class="p-1.5 bg-slate-900 text-amber-400 rounded-lg">✏️</button><button onclick="deleteProduct(\'' + encId + '\')" class="p-1.5 bg-rose-500/10 text-rose-400 rounded-lg">🗑️</button></div></div></div>';
       }).join('');
       safeCreateIcons();
     }
@@ -767,7 +790,7 @@
     function openEditProductModal(encId) {
       const id = decodeURIComponent(encId);
       const p = products.find(x => x.id === id); if (!p) return; editingProductId = id;
-      document.getElementById('productModalTitle').innerText = 'دەستکاریکردنی کاڵا'; document.getElementById('prod_name').value = p.name; document.getElementById('prod_price_sale').value = p.price_sale; document.getElementById('prod_price_cost').value = p.price_cost; document.getElementById('prod_price_old').value = p.price_old || ''; document.getElementById('prod_stock').value = p.stock; document.getElementById('prod_desc').value = p.description || ''; document.getElementById('prod_image_input').value = '';
+      document.getElementById('productModalTitle').innerText = 'دەستکاریکردنی کاڵا'; document.getElementById('prod_name').value = p.name; document.getElementById('prod_price_sale').value = p.price_sale; document.getElementById('prod_price_cost').value = p.price_cost; document.getElementById('prod_price_old').value = p.price_old || ''; document.getElementById('prod_stock').value = p.stock; document.getElementById('prod_desc').value = p.description || ''; document.getElementById('prod_video_url').value = p.video_url || ''; document.getElementById('prod_image_input').value = '';
       if (p.image_url) { document.getElementById('imagePreviewImg').src = p.image_url; document.getElementById('imagePreviewContainer').classList.remove('hidden'); } else { document.getElementById('imagePreviewContainer').classList.add('hidden'); }
       populateCategoryDropdownForForm(p.category, p.subcategory); document.getElementById('productFormModal').classList.remove('hidden'); safeCreateIcons();
     }
