@@ -211,20 +211,9 @@
     let dbClient = null;
     try { if (window.supabase) dbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch(e) {}
 
-    function isPageReload() {
-      try {
-        const navEntries = performance.getEntriesByType && performance.getEntriesByType('navigation');
-        if (navEntries && navEntries.length > 0) return navEntries[0].type === 'reload';
-        if (performance.navigation) return performance.navigation.type === 1;
-      } catch (e) {}
-      return false;
-    }
-
-    const wasReloaded = isPageReload();
-    let cart = wasReloaded ? [] : (JSON.parse(localStorage.getItem('awena_store_cart_cache')) || []);
-    if (wasReloaded) {
-      try { localStorage.setItem('awena_store_cart_cache', '[]'); } catch (e) {}
-    }
+    try { localStorage.removeItem('awena_store_cart_cache'); } catch (e) {}
+    let cart = [];
+    try { cart = JSON.parse(sessionStorage.getItem('awena_store_cart_cache')) || []; } catch (e) { cart = []; }
 
     let categories = JSON.parse(localStorage.getItem('awena_store_categories_cache')) || [
       { id: 'cat-1', name: 'پۆڵیش و نانۆ', subcategories: ['ZviZZer', 'Koch-Chemie', 'Menzerna', 'Sonax'] },
@@ -264,7 +253,7 @@
     }
 
     function saveCartToStorage() {
-      try { localStorage.setItem('awena_store_cart_cache', JSON.stringify(cart)); } catch (e) {}
+      try { sessionStorage.setItem('awena_store_cart_cache', JSON.stringify(cart)); } catch (e) {}
     }
 
     function syncCartWithProducts() {
