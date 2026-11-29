@@ -108,23 +108,18 @@
           <div id="recentApprovedList" class="hidden space-y-2 max-h-72 overflow-y-auto pt-1"></div>
         </div>
         <div class="bg-brand-card p-3.5 rounded-2xl border border-brand-border space-y-2.5">
-          <div class="flex items-center justify-between"><h3 class="font-bold text-xs text-white flex items-center gap-1.5"><i data-lucide="package-check" class="w-3.5 h-3.5 text-brand-400"></i><span>مەوادە فرۆشراوەکان بە دانە</span></h3><span class="text-[10px] text-slate-400" id="soldProductsCount">0 دانە</span></div>
-          <div id="soldProductsReportList" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
-        </div>
-        <div class="bg-brand-card p-3.5 rounded-2xl border border-brand-border space-y-2.5">
           <div class="flex items-center justify-between"><div><h3 class="font-bold text-xs text-white flex items-center gap-1.5"><i data-lucide="users" class="w-3.5 h-3.5 text-sky-400"></i><span>ئەرشیفی گشتی کڕیاران</span></h3><span class="text-[9px] text-slate-400">کلیک لەسەر هەر کڕیارێک بکە بۆ بینینی کڕینەکانی</span></div><span class="text-[10px] text-slate-400" id="customersCountBadge">0 کڕیار</span></div>
           <div id="customerArchiveList" class="space-y-2 max-h-80 overflow-y-auto"></div>
+        </div>
+        <div class="bg-brand-card p-3.5 rounded-2xl border border-brand-border space-y-2.5">
+          <div class="flex items-center justify-between"><h3 class="font-bold text-xs text-white flex items-center gap-1.5"><i data-lucide="package-check" class="w-3.5 h-3.5 text-brand-400"></i><span>مەوادە فرۆشراوەکان بە دانە</span></h3><span class="text-[10px] text-slate-400" id="soldProductsCount">0 دانە</span></div>
+          <div id="soldProductsReportList" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
         </div>
       </section>
 
       <section id="adminTabDelivery" class="space-y-3 hidden">
         <div class="bg-brand-card p-3.5 rounded-2xl border border-brand-border space-y-3">
           <div class="flex items-center justify-between border-b border-brand-border pb-2"><div><h3 class="text-xs font-bold text-white">کرێی گەیاندنی شارەکان</h3><span class="text-[10px] text-slate-400">شیاوی دەستکاری و گۆڕینە</span></div><button onclick="saveDeliveryRates()" class="py-1.5 px-3 bg-brand-600 text-white font-bold text-xs rounded-xl">پاشەکەوتکردن</button></div>
-          <div class="bg-black p-3 rounded-xl border border-emerald-500/30 space-y-1.5">
-            <label class="text-emerald-400 font-bold block text-xs">🚚 گەیاندنی خۆڕایی بۆ کڕینی سەروو (دینار):</label>
-            <input type="number" id="free_delivery_min_input" placeholder="نموونە: 100000 (یان 0 بۆ داخستن)" class="w-full bg-slate-900 border border-brand-border rounded-xl p-2.5 text-emerald-400 font-black text-xs">
-            <span class="text-[10px] text-slate-400 block">گەر 0 بنووسیت، گەیاندنی خۆڕایی ناچالاک دەبێت.</span>
-          </div>
           <div id="adminDeliveryRatesList" class="grid grid-cols-2 gap-2 text-xs"></div>
         </div>
       </section>
@@ -243,7 +238,7 @@
 
     const dbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    let categories = [], products = [], deliveryRates = [], orders = [], freeDeliveryMin = 0;
+    let categories = [], products = [], deliveryRates = [], orders = [];
     let activeAdminCategory = 'all', adminSearchQuery = '', currentAdminTab = 'products';
     let expandedCustomerPhone = null, editingProductId = null, financePeriod = 'all', isApprovedListOpen = false;
     let selectedComboIds = new Set(), comboOldTotal = 0, comboCostTotal = 0;
@@ -367,11 +362,7 @@
           categories = rawCats;
         }
         if (prodRes.data) products = prodRes.data;
-        if (delRes.data) {
-          const freeRow = delRes.data.find(r => r.city === FREE_DELIVERY_KEY);
-          freeDeliveryMin = freeRow ? (Number(freeRow.rate) || 0) : 0;
-          deliveryRates = delRes.data.filter(r => r.city !== FREE_DELIVERY_KEY);
-        }
+        if (delRes.data) deliveryRates = delRes.data.filter(r => r.city !== FREE_DELIVERY_KEY);
         if (ordRes.data) orders = ordRes.data;
         renderAdminDashboard();
       } catch (err) { console.error(err); }
@@ -467,8 +458,7 @@
         const cleanAddr = stripMapUrl(o.address);
         const addrHtml = cleanAddr ? '<span class="text-[10px] text-slate-400 block">' + escHtml(cleanAddr) + '</span>' : '';
         const mapBtn = mapUrl ? '<a href="' + escHtml(mapUrl) + '" target="_blank" class="inline-flex items-center gap-1 px-2 py-1 bg-sky-600/20 text-sky-400 border border-sky-500/30 rounded-lg text-[10px] font-bold">📍 نەخشە</a>' : '';
-        const freeBadge = Number(o.delivery_fee) === 0 ? '<span class="text-[9px] text-emerald-400 block">🚚 گەیاندنی خۆڕایی</span>' : '';
-        return '<div class="bg-black p-2.5 rounded-xl border border-brand-border space-y-1.5 text-xs"><div class="flex justify-between"><div><span class="font-extrabold text-white block">' + escHtml(o.customer_name) + ' (' + escHtml(o.city) + ')</span><span class="text-slate-400 font-mono text-[11px] dir-ltr block">' + escHtml(o.customer_phone) + '</span>' + addrHtml + '</div><div class="text-end space-y-1"><span class="font-black text-emerald-400 block">' + Number(o.total).toLocaleString() + ' د.ع</span>' + freeBadge + mapBtn + '</div></div><div class="text-[10px] text-slate-300">' + (o.items || []).map(i => i.qty + '× ' + escHtml(i.name)).join(' ، ') + '</div><div class="flex gap-2 pt-1"><button onclick="approveOrder(\'' + encodeURIComponent(o.id) + '\')" class="flex-1 py-1.5 bg-emerald-600 text-white font-bold rounded-lg text-[11px]">پەسەندکردن (+قازانج)</button><button onclick="cancelOrder(\'' + encodeURIComponent(o.id) + '\')" class="p-1.5 bg-rose-500/10 text-rose-400 rounded-lg text-[11px]">×</button></div></div>';
+        return '<div class="bg-black p-2.5 rounded-xl border border-brand-border space-y-1.5 text-xs"><div class="flex justify-between"><div><span class="font-extrabold text-white block">' + escHtml(o.customer_name) + ' (' + escHtml(o.city) + ')</span><span class="text-slate-400 font-mono text-[11px] dir-ltr block">' + escHtml(o.customer_phone) + '</span>' + addrHtml + '</div><div class="text-end space-y-1"><span class="font-black text-emerald-400 block">' + Number(o.total).toLocaleString() + ' د.ع</span>' + mapBtn + '</div></div><div class="text-[10px] text-slate-300">' + (o.items || []).map(i => i.qty + '× ' + escHtml(i.name)).join(' ، ') + '</div><div class="flex gap-2 pt-1"><button onclick="approveOrder(\'' + encodeURIComponent(o.id) + '\')" class="flex-1 py-1.5 bg-emerald-600 text-white font-bold rounded-lg text-[11px]">پەسەندکردن (+قازانج)</button><button onclick="cancelOrder(\'' + encodeURIComponent(o.id) + '\')" class="p-1.5 bg-rose-500/10 text-rose-400 rounded-lg text-[11px]">×</button></div></div>';
       }).join('');
     }
 
@@ -565,13 +555,9 @@
     }
 
     function renderAdminDeliveryRates() {
-      const freeInp = document.getElementById('free_delivery_min_input');
-      if (freeInp) freeInp.value = freeDeliveryMin || 0;
       document.getElementById('adminDeliveryRatesList').innerHTML = deliveryRates.map((r, idx) => '<div class="flex justify-between bg-black p-1.5 rounded-lg border border-brand-border"><span class="text-slate-300">' + escHtml(r.city) + '</span><input type="number" id="del_rate_idx_' + idx + '" value="' + r.rate + '" class="w-20 bg-slate-900 text-brand-400 text-center p-1 rounded"></div>').join('');
     }
     async function saveDeliveryRates() {
-      const freeVal = Math.max(0, Number(document.getElementById('free_delivery_min_input').value) || 0);
-      await dbClient.from('store_delivery_rates').upsert({ city: FREE_DELIVERY_KEY, rate: freeVal });
       for (let i = 0; i < deliveryRates.length; i++) {
         const inp = document.getElementById('del_rate_idx_' + i);
         if (inp) await dbClient.from('store_delivery_rates').update({ rate: Number(inp.value) || 0 }).eq('city', deliveryRates[i].city);
